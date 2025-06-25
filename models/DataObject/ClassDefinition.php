@@ -204,6 +204,8 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
      */
     private array $deletedDataComponents = [];
 
+    private static $classDefinitionCache = [];
+
     /**
      * @throws Exception
      */
@@ -228,7 +230,7 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
                 }
 
                 $definitionFile = $class->getDefinitionFile($name);
-                $class = @include $definitionFile;
+                $class = self::getDefinitionFromCache($definitionFile);
 
                 if (!$class instanceof self) {
                     throw new Exception('Class definition with name ' . $name . ' or ID ' . $id . ' does not exist');
@@ -245,6 +247,15 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
         }
 
         return $class;
+    }
+
+    private static function getDefinitionFromCache(string $definitionFilePath): ?ClassDefinition
+    {
+        if (!isset(self::$classDefinitionCache[$definitionFilePath])) {
+            self::$classDefinitionCache[$definitionFilePath] = @include $definitionFilePath;
+        }
+
+        return self::$classDefinitionCache[$definitionFilePath] ?? null;
     }
 
     /**
@@ -1208,7 +1219,7 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
                 throw new Exception('Class definition with ID ' . $id . ' does not exist');
             }
             $definitionFile = $class->getDefinitionFile($name);
-            $class = @include $definitionFile;
+            $class = self::getDefinitionFromCache($definitionFile);
 
             if (!$class instanceof self) {
                 throw new Exception('Class definition with name ' . $name . ' or ID ' . $id . ' does not exist');
