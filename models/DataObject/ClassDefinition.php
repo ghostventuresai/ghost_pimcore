@@ -204,7 +204,7 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
      */
     private array $deletedDataComponents = [];
 
-    private static $classDefinitionCache = [];
+    private static array $classDefinitionCache = [];
 
     /**
      * @throws Exception
@@ -249,13 +249,17 @@ final class ClassDefinition extends Model\AbstractModel implements ClassDefiniti
         return $class;
     }
 
-    private static function getDefinitionFromCache(string $definitionFilePath): ?ClassDefinition
+    private static function getDefinitionFromCache(string $definitionFilePath): null|ClassDefinition|false
     {
-        if (!isset(self::$classDefinitionCache[$definitionFilePath])) {
-            self::$classDefinitionCache[$definitionFilePath] = @include $definitionFilePath;
+        if (!isset( self::$classDefinitionCache[$definitionFilePath])) {
+            $definition = @include $definitionFilePath;
+            if ($definition !== false) {
+                self::$classDefinitionCache[$definitionFilePath] = $definition;
+            }
+            return $definition;
         }
 
-        return self::$classDefinitionCache[$definitionFilePath] ?? null;
+        return self::$classDefinitionCache[$definitionFilePath];
     }
 
     /**
