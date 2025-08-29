@@ -1,5 +1,16 @@
 # Upgrade Notes
 
+## Pimcore 12.1.0
+### [Requirements]
+
+- Added optional requirements for v7 of certain symfony packages. Version 6.4 is still supported, please make sure to use this version if you encounter any problems with v7 of symfony packages.
+
+### [SEO Bundle]
+
+#### [Redirects]
+
+- Source site is now optional. Redirects without source site get applied for all domains. Previously, redirects without source site did not get applied at all.
+
 ## Pimcore 12.0.0
 
 ## IMPORTANT: License change! Please read the following information carefully:
@@ -16,8 +27,8 @@ deployment or support.
 
 Please read the [Pimcore Open Core License](https://github.com/pimcore/pimcore/blob/12.x/LICENSE.md) carefully
 and check whether you can continue to use the free Pimcore Community edition.
-**If you continue to use the Community Edition with the Admin UI Classic bundle, you need to purchase an
-additional perpetual license at a price of €1,480 by contacting sales@pimcore.com because of ExtJS licencing limitations.**
+**If you continue to use the Community Edition with the Admin UI Classic bundle, [you need to purchase an
+additional perpetual license at a price of €1,480 at our store](https://store.pimcore.com/shop/admin-ui-classic-bundle-for-community-edition-pocl-license-134) because of ExtJS licencing limitations.**
 
 
 #### [System Requirements]
@@ -134,6 +145,11 @@ ORDER BY TABLE_NAME;
 - add function `getPagination` to `bundles/CustomReportsBundle/src/Tool/Adapter/CustomReportAdapterInterface.php`
 - change parameter types of `getData` in `bundles/CustomReportsBundle/src/Tool/Adapter/AbstractAdapter.php`
 
+## Pimcore 11.5.9
+### Security
+#### [Twig]
+- Bumped minimum requirement of `twig/twig` to `^3.21.0` to fix security and issues with `pimcoremanualblock`
+
 ## Pimcore 11.5.5
 ### General
 #### [Database]
@@ -147,6 +163,7 @@ ORDER BY TABLE_NAME;
 - Added an index on `versionCount` columns
 #### [Events]
 - `context` property of `ResolveUploadTargetEvent` is deprecated. Use `setArgument()` method instead.
+#### [Twig Extension Deprecations]
 - `pimcore_block` Twig extension is deprecated. Use `pimcoreblock` or `pimcoremanualblock` instead.
 #### [Controllers]
 - Replaced all `$request->get()` with their explicit input source.
@@ -264,12 +281,12 @@ pimcore:
 - Bumped Symfony packages to "^6.4".
 #### [Value Objects]
 - Added new self validating Value Objects:
-  - `Pimcore\ValueObject\BooleanArray`
-  - `Pimcore\ValueObject\IntegerArray`
-  - `Pimcore\ValueObject\Path`
-  - `Pimcore\ValueObject\PositiveInteger`
-  - `Pimcore\ValueObject\PositiveIntegerArray`
-  - `Pimcore\ValueObject\StringArray`
+  - `Pimcore\ValueObject\String\Path`
+  - `Pimcore\ValueObject\Integer\PositiveInteger`
+  - `Pimcore\ValueObject\Collection\ArrayOfBoolean`
+  - `Pimcore\ValueObject\Collection\ArrayOfIntegers`
+  - `Pimcore\ValueObject\Collection\ArrayOfPositiveIntegers`
+  - `Pimcore\ValueObject\Collection\ArrayOfStrings`
 
 > [!WARNING]  
 > For [environment variable consistency purposes](https://github.com/pimcore/pimcore/issues/16638) in boostrap, please fix `public/index.php` in project root by moving `Bootstrap::bootstrap();` just above `$kernel = Bootstrap::kernel()` line instead of outside the closure.
