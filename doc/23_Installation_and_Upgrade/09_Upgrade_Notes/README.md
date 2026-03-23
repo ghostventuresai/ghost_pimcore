@@ -20,6 +20,9 @@ The following bundles have been removed:
 
 - Add a new optional `$parameters` argument to `Concrete::saveVersion()` to allow passing of arguments to events.
 
+#### [Assets]
+
+- Added a new optional `$parameters` argument to `Asset::saveVersion()` to allow passing of arguments to events.
 ## Pimcore 12.3.0
 
 ### [General]
