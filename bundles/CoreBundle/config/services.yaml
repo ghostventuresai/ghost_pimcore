@@ -68,6 +68,16 @@ services:
             $templateProviders: !tagged_iterator pimcore.template_provider
 
     #
+    # EVENT LISTENERS/SUBSCRIBERS
+    #
+
+    Pimcore\Bundle\CoreBundle\EventListener\ThumbnailResponseSubscriber:
+        arguments:
+            $enabled: '%pimcore.assets.thumbnails.clean_response_headers%'
+        tags:
+            - { name: kernel.event_subscriber }
+
+    #
     # HTTP/REST clients
     #
 
