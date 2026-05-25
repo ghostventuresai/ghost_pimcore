@@ -48,6 +48,7 @@ class Composer
     {
         $rootPath = self::getRootPath($event);
         self::parametersYmlCheck($rootPath);
+        self::removeComposerName($rootPath);
     }
 
     public static function postInstall(Event $event): void
@@ -286,5 +287,32 @@ class Composer
         }
 
         static::executeCommand($event, $consoleDir, $command);
+    }
+
+    /**
+     * Removes the "name" field from the project composer.json file.
+     *
+     * @throws RuntimeException If the composer.json file cannot be read or written
+     */
+    private static function removeComposerName(string $rootPath): void
+    {
+        $composerJson = $rootPath . '/composer.json';
+
+        if (!file_exists($composerJson)) {
+            return;
+        }
+
+        $contents = file_get_contents($composerJson);
+        if ($contents === false) {
+            throw new RuntimeException(sprintf('Failed to read composer.json at "%s".', $composerJson));
+        }
+
+        $json = json_decode($contents, true);
+
+        unset($json['name']);
+
+        if(file_put_contents($composerJson, json_encode($json, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) === false) {
+            throw new RuntimeException(sprintf('Failed to write composer.json at "%s".', $composerJson));
+        }
     }
 }
