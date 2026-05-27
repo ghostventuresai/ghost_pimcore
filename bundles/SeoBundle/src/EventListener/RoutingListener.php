@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 namespace Pimcore\Bundle\SeoBundle\EventListener;
 
-use Pimcore\Bundle\CoreBundle\EventListener\Traits\PimcoreContextAwareTrait;
 use Pimcore\Bundle\SeoBundle\PimcoreSeoBundle;
 use Pimcore\Bundle\SeoBundle\Redirect\RedirectHandler;
 use Pimcore\Http\Request\Resolver\PimcoreContextResolver;
@@ -26,8 +25,6 @@ use Symfony\Component\HttpKernel\KernelEvents;
 
 class RoutingListener implements EventSubscriberInterface
 {
-    use PimcoreContextAwareTrait;
-
     public function __construct(protected RedirectHandler $redirectHandler)
     {
     }
