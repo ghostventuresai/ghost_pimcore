@@ -464,8 +464,13 @@ abstract class PageSnippet extends Model\Document
 
             if (self::getGetInheritedValues() && $this->supportsContentMain() && $this->getContentMainDocument()) {
                 $contentMainEditables = $this->getContentMainDocument()->getEditables();
+                foreach ($contentMainEditables as $key => $inheritedEditable) {
+                    $inheritedEditable = clone $inheritedEditable;
+                    $inheritedEditable->setInherited(true);
+                    $contentMainEditables[$key] = $inheritedEditable;
+                }
                 $documentEditables = array_merge($contentMainEditables, $documentEditables);
-                $this->inheritedEditables = $documentEditables;
+                $this->inheritedEditables = $contentMainEditables;
             }
 
             $this->setEditables($documentEditables);
