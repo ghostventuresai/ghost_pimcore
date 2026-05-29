@@ -85,9 +85,6 @@ class MaintenanceModeHelper implements MaintenanceModeHelperInterface
         } catch (Exception $exception) {
             // The cache entry is not set, we try to load it from the database
             try {
-                if (!$this->db->isConnected()) {
-                    $this->db->getNativeConnection();
-                }
                 $tmpStore = TmpStore::get(self::ENTRY_ID);
             } catch (Exception $e) {
                 return null;
