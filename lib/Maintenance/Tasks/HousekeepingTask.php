@@ -51,36 +51,44 @@ class HousekeepingTask implements TaskInterface
             return;
         }
 
-        $directory = new RecursiveDirectoryIterator($folder);
-        $filter = new RecursiveCallbackFilterIterator($directory, function (SplFileInfo $current, $key, $iterator) use ($seconds) {
-            if (strpos($current->getFilename(), '-low-quality-preview.svg')) {
-                // do not delete low quality image previews
+        $cutoff = time() - $seconds;
+
+        $directory = new RecursiveDirectoryIterator($folder, \FilesystemIterator::SKIP_DOTS);
+        $filter = new RecursiveCallbackFilterIterator($directory, function (SplFileInfo $current, $key, $iterator) use ($cutoff) {
+            if (str_contains($current->getFilename(), '-low-quality-preview.svg') && $current->isFile()) {
                 return false;
             }
 
             if ($current->isFile()) {
-                if ($current->getATime() && $current->getATime() < (time() - $seconds)) {
+                $aTime = $current->getATime();
+                $mTime = $current->getMTime();
+                $timeToCheck = $aTime ?: $mTime;
+
+                if ($timeToCheck && $timeToCheck < $cutoff) {
                     return true;
                 }
-            } else {
-                return true;
+
+                return false;
             }
 
-            return false;
+            return true;
         });
 
-        $iterator = new RecursiveIteratorIterator($filter);
+        $mode = $clearFolder ? RecursiveIteratorIterator::CHILD_FIRST : RecursiveIteratorIterator::LEAVES_ONLY;
+        $iterator = new RecursiveIteratorIterator($filter, $mode);
 
-        foreach ($iterator as $file) {
-            /**
-             * @var SplFileInfo $file
-             */
-            if ($file->isFile()) {
-                @unlink($file->getPathname());
-            }
+        foreach ($iterator as $entry) {
+            if ($entry->isFile()) {
+                @unlink($entry->getPathname());
+            } elseif ($clearFolder) {
+                $stat = @stat($entry->getPathname());
+                $dirTime = $stat ? ($stat['mtime'] ?: $stat['ctime']) : false;
 
-            if (is_dir_empty($file->getPath()) && $clearFolder) {
-                @rmdir($file->getPath());
+                if ($dirTime && $dirTime < $cutoff) {
+                    // rmdir() is atomic: the kernel checks emptiness and removes in one
+                    // operation, avoiding the TOCTOU race of a separate is_dir_empty() call.
+                    @rmdir($entry->getPathname());
+                }
             }
         }
     }
